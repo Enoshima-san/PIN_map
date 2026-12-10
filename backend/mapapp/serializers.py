@@ -33,6 +33,12 @@ class CommentSerializer(serializers.ModelSerializer):
         read_only_fields = ('author', 'created_at')
 
 
+class CommentCreateSerializer(CommentSerializer):
+    class Meta(CommentSerializer.Meta):
+        fields = (*CommentSerializer.Meta.fields, 'map_item')
+        extra_kwargs = {'map_item': {'write_only': True}}
+
+
 class MapItemSerializer(serializers.ModelSerializer):
     """Обычный сериализатор (не GeoJSON) — удобнее для списка + деталей."""
     author_email = serializers.CharField(source='author.email', read_only=True, default='')
