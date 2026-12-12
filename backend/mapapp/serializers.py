@@ -41,6 +41,7 @@ class MapItemSerializer(serializers.ModelSerializer):
     lng = serializers.FloatField(read_only=True)
     track_coordinates = serializers.SerializerMethodField()
     image_display = serializers.SerializerMethodField()
+    address = serializers.SerializerMethodField()
 
     class Meta:
         model = MapItem
@@ -53,6 +54,9 @@ class MapItemSerializer(serializers.ModelSerializer):
             'comments', 'created_at', 'updated_at',
         )
         read_only_fields = ('author', 'verifications', 'status', 'created_at', 'updated_at')
+
+    def get_address(self, obj):
+        return str(obj.address) if obj.address else ''
 
     def get_track_coordinates(self, obj):
         if obj.track:
