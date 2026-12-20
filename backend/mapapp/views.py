@@ -14,7 +14,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from .models import MapItem, Comment, Profile, Verification, RoadEdge
 from .serializers import (
     MapItemSerializer, MapItemCreateSerializer, MapItemGeoSerializer,
-    CommentSerializer, UserSerializer,
+    CommentCreateSerializer, CommentSerializer, UserSerializer,
 )
 
 
@@ -98,6 +98,11 @@ class MapItemViewSet(viewsets.ModelViewSet):
 class CommentViewSet(viewsets.ModelViewSet):
     serializer_class = CommentSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+
+    def get_serializer_class(self):
+        if self.action == 'create':
+            return CommentCreateSerializer
+        return super().get_serializer_class()
 
     def get_queryset(self):
         qs = Comment.objects.select_related('author', 'map_item')

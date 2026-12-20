@@ -69,6 +69,7 @@ export default function App() {
   const [loginForm, setLoginForm] = useState({ email: '', password: '' })
   const [regForm, setRegForm] = useState({ email: '', password: '', confirm: '' })
   const [commentText, setCommentText] = useState('')
+  const [commentSubmitting, setCommentSubmitting] = useState(false)
 
   useEffect(() => {
     const on = () => setOnline(true)
@@ -153,13 +154,25 @@ export default function App() {
 
   const handleAddComment = async (e) => {
     e.preventDefault()
-    if (!commentText.trim() || !selected) return
+    const text = commentText.trim()
+    if (!user || !text || !selected || commentSubmitting) return
+
+    const itemId = selected.id
+    setCommentSubmitting(true)
     try {
-      await api.addComment(selected.id, commentText.trim())
-      const item = await api.fetchItem(selected.id)
-      setSelected(item)
-      setCommentText('')
-    } catch (e) { alert('Ошибка добавления комментария') }
+      const comment = await api.addComment(itemId, text)
+      setSelected(item => {
+        if (item?.id !== itemId) return item
+        const comments = item.comments || []
+        if (comments.some(existing => existing.id === comment.id)) return item
+        return { ...item, comments: [...comments, comment] }
+      })
+      setCommentText(draft => draft === commentText ? '' : draft)
+    } catch (e) {
+      alert('Ошибка добавления комментария')
+    } finally {
+      setCommentSubmitting(false)
+    }
   }
 
   const handleDeleteComment = async (cid) => {
@@ -453,7 +466,9 @@ export default function App() {
               {user && (
                 <form onSubmit={handleAddComment} style={{ marginTop: 8 }}>
                   <input type="text" value={commentText} onChange={e => setCommentText(e.target.value)} placeholder="Оставить отзыв..." required style={{ marginBottom: 8 }} />
-                  <button type="submit" className="btn-submit" style={{ padding: 9, fontSize: 13 }}>Отправить</button>
+                  <button type="submit" className="btn-submit" disabled={commentSubmitting || !commentText.trim()} style={{ padding: 9, fontSize: 13 }}>
+                    {commentSubmitting ? 'Отправляем…' : 'Отправить'}
+                  </button>
                 </form>
               )}
             </div>
